@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WAO — لوحة العملاء</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #1A2941; --teal: #0E615F; --teal2: #0a4a48;
+    --gray: #ACAFB8; --white: #FAFAF8; --bg: #F0F2F5;
+    --card: #ffffff; --border: #E2E5EB; --muted: #7A7F8E;
+  }
+
+  body { font-family: 'Almarai', sans-serif; background: var(--bg); color: var(--navy); }
+
+  header {
+    background: var(--navy);
+    padding: 0 24px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,.18);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; color: var(--white); font-size: 17px; font-weight: 800; }
+  .logo-mark { background: var(--teal); color: #fff; font-size: 12px; font-weight: 800; padding: 4px 8px; border-radius: 6px; letter-spacing: 1px; }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+  .btn-refresh {
+    background: rgba(255,255,255,.1);
+    color: white;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-family: 'Almarai', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .btn-refresh:hover { background: rgba(255,255,255,.2); }
+  .live-dot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #4ade80;
+    font-size: 12px;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    background: #4ade80;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; } 50% { opacity: .4; }
+  }
+
+  .stats-bar { display: flex; gap: 12px; padding: 20px 24px 0; flex-wrap: wrap; }
+  .stat-card {
+    background: var(--card); border-radius: 12px; padding: 14px 20px;
+    flex: 1; min-width: 100px; border: 1px solid var(--border);
+  }
+  .stat-card .num { font-size: 28px; font-weight: 800; color: var(--navy); line-height: 1; }
+  .stat-card .lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .stat-card.teal .num { color: var(--teal); }
+
+  main { padding: 20px 24px 40px; }
+
+  .table-section { background: var(--card); border-radius: 14px; border: 1px solid var(--border); overflow: hidden; margin-top: 20px; }
+  .table-header {
+    padding: 16px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap; gap: 10px;
+  }
+  .table-header h2 { font-size: 14px; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 7px; }
+  .table-header h2::before { content: ''; display: inline-block; width: 3px; height: 16px; background: var(--teal); border-radius: 2px; }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filters select, .filters input {
+    border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 7px 12px; font-family: 'Almarai', sans-serif;
+    font-size: 12px; color: var(--navy); outline: none;
+    background: var(--white); transition: border .2s;
+  }
+  .filters select:focus, .filters input:focus { border-color: var(--teal); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #F7F9FC; padding: 10px 16px; text-align: right; font-size: 11px; color: var(--muted); font-weight: 700; border-bottom: 1px solid var(--border); }
+  td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid #F0F2F5; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #FAFBFD; }
+
+  .status-select {
+    border: 1.5px solid var(--border); border-radius: 20px;
+    padding: 4px 10px; font-family: 'Almarai', sans-serif;
+    font-size: 11px; font-weight: 700; cursor: pointer; outline: none;
+    transition: border .2s;
+  }
+  .s-new     { background: #EEF6FF; color: #1D6DB5; border-color: #BEDCF8; }
+  .s-contact { background: #EDF7F0; color: #1A7A3C; border-color: #A8DFB8; }
+  .s-sent    { background: #FFF8E7; color: #B07D10; border-color: #F0D080; }
+  .s-won     { background: #0E615F; color: #ffffff; border-color: #0E615F; }
+  .s-lost    { background: #FFF0F0; color: #C0392B; border-color: #F5AAAA; }
+
+  .btn-wa {
+    background: none; border: none; color: #25D366;
+    cursor: pointer; font-size: 16px; padding: 4px 6px;
+    border-radius: 6px; transition: background .2s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-wa:hover { background: #EDF7EF; }
+
+  .btn-delete {
+    background: none; border: none; color: var(--gray);
+    cursor: pointer; font-size: 14px; padding: 4px 6px;
+    border-radius: 6px; transition: color .2s, background .2s;
+  }
+  .btn-delete:hover { color: #C0392B; background: #FFF0F0; }
+
+  .notes-input {
+    border: none; background: transparent;
+    font-size: 12px; color: var(--muted);
+    width: 140px; font-family: 'Almarai', sans-serif;
+    padding: 4px 6px; border-radius: 6px; outline: none;
+    transition: background .2s, color .2s;
+  }
+  .notes-input:focus { background: #F0F2F5; color: var(--navy); }
+
+  .date-cell { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .source-badge {
+    background: #F0F2F5; color: var(--muted);
+    padding: 3px 8px; border-radius: 12px; font-size: 11px;
+  }
+
+  .empty-state { padding: 60px 20px; text-align: center; color: var(--muted); }
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 13px; }
+
+  .loading { padding: 40px; text-align: center; color: var(--muted); font-size: 13px; }
+
+  @media (max-width: 768px) {
+    main { padding: 12px; }
+    header { padding: 0 14px; }
+    th:nth-child(n+5), td:nth-child(n+5) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-mark">WAO</span>
+    لوحة العملاء
+  </div>
+  <div class="header-actions">
+    <div class="live-dot"><div class="dot"></div> مباشر</div>
+    <button class="btn-refresh" onclick="loadClients()">↻ تحديث</button>
+  </div>
+</header>
+
+<div class="stats-bar" id="statsBar">
+  <div class="stat-card"><div class="num">—</div><div class="lbl">جاري التحميل</div></div>
+</div>
+
+<main>
+  <div class="table-section">
+    <div class="table-header">
+      <h2>قائمة العملاء</h2>
+      <div class="filters">
+        <input type="text" id="searchInput" placeholder="ابحث باسم أو جوال..." oninput="renderTable()">
+        <select id="filterStatus" onchange="renderTable()">
+          <option value="">كل الحالات</option>
+          <option>جديد</option>
+          <option>تم التواصل</option>
+          <option>عرض أُرسل</option>
+          <option>مكسوب</option>
+          <option>خسرنا</option>
+        </select>
+        <select id="filterService" onchange="renderTable()">
+          <option value="">كل الخدمات</option>
+          <option>رخصة بناء</option>
+          <option>رفع مساحي</option>
+          <option>تصميم معماري</option>
+          <option>إشراف ميداني</option>
+          <option>تصاريح بلدية</option>
+          <option>حريق / دفاع مدني</option>
+          <option>استشارة هندسية</option>
+          <option>أخرى</option>
+        </select>
+      </div>
+    </div>
+    <div id="tableWrap"><div class="loading">⏳ جاري تحميل البيانات...</div></div>
+  </div>
+</main>
+
+<script>
+const URL  = 'https://rnbwzhefekaoosxkqkpc.supabase.co/rest/v1/clients';
+const KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJuYnd6aGVmZWthb29zeGtxa3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEyNDc0MzMsImV4cCI6MjA5NjgyMzQzM30.HxwVTM3QJtt4YHSJGAZKUc3BpBEU--eDVkI3Mpz2KFQ';
+const HDR  = { 'apikey': KEY, 'Authorization': `Bearer ${KEY}`, 'Content-Type': 'application/json' };
+
+const STATUS_CLASS = {
+  'جديد': 's-new', 'تم التواصل': 's-contact',
+  'عرض أُرسل': 's-sent', 'مكسوب': 's-won', 'خسرنا': 's-lost'
+};
+
+let allClients = [];
+
+async function loadClients() {
+  try {
+    const res = await fetch(`${URL}?order=created_at.desc&limit=500`, { headers: HDR });
+    allClients = await res.json();
+    renderStats();
+    renderTable();
+  } catch(e) {
+    document.getElementById('tableWrap').innerHTML =
+      '<div class="empty-state"><div class="icon">⚠️</div><p>تعذر الاتصال بقاعدة البيانات</p></div>';
+  }
+}
+
+function renderStats() {
+  const total = allClients.length;
+  const won   = allClients.filter(c => c.status === 'مكسوب').length;
+  const newC  = allClients.filter(c => c.status === 'جديد').length;
+  const sent  = allClients.filter(c => c.status === 'عرض أُرسل').length;
+  const rate  = total ? Math.round(won / total * 100) : 0;
+
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat-card"><div class="num">${total}</div><div class="lbl">إجمالي العملاء</div></div>
+    <div class="stat-card"><div class="num">${newC}</div><div class="lbl">جديد 🔵</div></div>
+    <div class="stat-card"><div class="num">${sent}</div><div class="lbl">عروض مرسلة</div></div>
+    <div class="stat-card teal"><div class="num">${won}</div><div class="lbl">مكسوب ✅</div></div>
+    <div class="stat-card"><div class="num">${rate}%</div><div class="lbl">نسبة التحويل</div></div>
+  `;
+}
+
+function renderTable() {
+  const search  = document.getElementById('searchInput').value.toLowerCase();
+  const fStatus = document.getElementById('filterStatus').value;
+  const fSvc    = document.getElementById('filterService').value;
+
+  let list = allClients.filter(c => {
+    const matchSearch = !search || c.name?.toLowerCase().includes(search) || c.phone?.includes(search);
+    const matchStatus = !fStatus || c.status === fStatus;
+    const matchSvc    = !fSvc    || c.service === fSvc;
+    return matchSearch && matchStatus && matchSvc;
+  });
+
+  if (!list.length) {
+    document.getElementById('tableWrap').innerHTML =
+      `<div class="empty-state"><div class="icon">📋</div><p>${allClients.length ? 'لا يوجد نتائج' : 'لا يوجد عملاء بعد — شارك رابط الفورم!'}</p></div>`;
+    return;
+  }
+
+  document.getElementById('tableWrap').innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>الاسم</th>
+          <th>الجوال</th>
+          <th>الخدمة</th>
+          <th>الحالة</th>
+          <th>المصدر</th>
+          <th>ملاحظات</th>
+          <th>التاريخ</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${list.map(c => `
+          <tr id="row-${c.id}">
+            <td><strong>${c.name || '—'}</strong></td>
+            <td>
+              ${c.phone
+                ? `<a class="btn-wa" href="https://wa.me/966${c.phone.replace(/^0/,'')}" target="_blank">💬</a> ${c.phone}`
+                : '—'}
+            </td>
+            <td>${c.service || '—'}</td>
+            <td>
+              <select class="status-select ${STATUS_CLASS[c.status] || ''}"
+                onchange="updateStatus(${c.id}, this.value, this)">
+                ${['جديد','تم التواصل','عرض أُرسل','مكسوب','خسرنا'].map(s =>
+                  `<option ${c.status === s ? 'selected' : ''}>${s}</option>`
+                ).join('')}
+              </select>
+            </td>
+            <td><span class="source-badge">${c.source || 'فورم'}</span></td>
+            <td>
+              <input class="notes-input" value="${c.notes || ''}"
+                placeholder="ملاحظة..."
+                onblur="updateNotes(${c.id}, this.value)">
+            </td>
+            <td class="date-cell">${formatDate(c.created_at)}</td>
+            <td>
+              <button class="btn-delete" onclick="deleteClient(${c.id})">🗑</button>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>`;
+}
+
+async function updateStatus(id, status, el) {
+  el.className = `status-select ${STATUS_CLASS[status] || ''}`;
+  await fetch(`${URL}?id=eq.${id}`, {
+    method: 'PATCH',
+    headers: { ...HDR, 'Prefer': 'return=minimal' },
+    body: JSON.stringify({ status })
+  });
+  const c = allClients.find(x => x.id === id);
+  if (c) { c.status = status; renderStats(); }
+}
+
+async function updateNotes(id, notes) {
+  await fetch(`${URL}?id=eq.${id}`, {
+    method: 'PATCH',
+    headers: { ...HDR, 'Prefer': 'return=minimal' },
+    body: JSON.stringify({ notes })
+  });
+  const c = allClients.find(x => x.id === id);
+  if (c) c.notes = notes;
+}
+
+async function deleteClient(id) {
+  if (!confirm('حذف هذا العميل نهائياً؟')) return;
+  await fetch(`${URL}?id=eq.${id}`, { method: 'DELETE', headers: HDR });
+  allClients = allClients.filter(c => c.id !== id);
+  renderStats(); renderTable();
+}
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('ar-SA', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+// Auto-refresh every 30 seconds
+loadClients();
+setInterval(loadClients, 30000);
+</script>
+</body>
+</html>

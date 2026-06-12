@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WAO — سجّل استفسارك</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #1A2941;
+    --teal: #0E615F;
+    --teal2: #0a4a48;
+    --gray: #ACAFB8;
+    --white: #FAFAF8;
+    --border: #E2E5EB;
+  }
+
+  body {
+    font-family: 'Almarai', sans-serif;
+    background: linear-gradient(135deg, #1A2941 0%, #0E615F 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.25);
+  }
+
+  .logo-wrap {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .logo-mark {
+    display: inline-block;
+    background: var(--teal);
+    color: white;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 7px 14px;
+    border-radius: 8px;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+  .logo-wrap h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .logo-wrap p {
+    font-size: 13px;
+    color: var(--gray);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+
+  .field {
+    margin-bottom: 18px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 7px;
+    letter-spacing: .3px;
+  }
+  .field label span {
+    color: #e74c3c;
+    margin-right: 2px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: 'Almarai', sans-serif;
+    font-size: 14px;
+    color: var(--navy);
+    background: white;
+    outline: none;
+    transition: border .2s, box-shadow .2s;
+    appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(14,97,95,.1);
+  }
+  input::placeholder, textarea::placeholder { color: var(--gray); }
+  textarea { resize: none; height: 90px; }
+
+  .btn-submit {
+    width: 100%;
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-family: 'Almarai', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+    margin-top: 8px;
+  }
+  .btn-submit:hover { background: var(--teal2); }
+  .btn-submit:active { transform: scale(.98); }
+  .btn-submit:disabled { background: var(--gray); cursor: not-allowed; }
+
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--gray);
+    margin-top: 16px;
+  }
+
+  /* Success state */
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 20px 0;
+  }
+  .success-icon {
+    width: 72px;
+    height: 72px;
+    background: #EDF7F0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 32px;
+  }
+  .success-screen h2 {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .success-screen p {
+    font-size: 14px;
+    color: var(--gray);
+    line-height: 1.7;
+  }
+  .success-screen .wa-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #25D366;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-family: 'Almarai', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    margin-top: 20px;
+    transition: background .2s;
+  }
+  .success-screen .wa-btn:hover { background: #1ea855; }
+
+  .error-msg {
+    background: #FFF0F0;
+    color: #C0392B;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-top: 10px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div id="formScreen">
+    <div class="logo-wrap">
+      <div class="logo-mark">WAO</div>
+      <h1>WAO للاستشارات الهندسية</h1>
+      <p>سجّل استفسارك وسنتواصل معك خلال ٢٤ ساعة</p>
+    </div>
+    <div class="divider"></div>
+
+    <div class="field">
+      <label>الاسم الكريم <span>*</span></label>
+      <input type="text" id="fName" placeholder="محمد العمري">
+    </div>
+
+    <div class="field">
+      <label>رقم الجوال <span>*</span></label>
+      <input type="tel" id="fPhone" placeholder="05xxxxxxxx" maxlength="10">
+    </div>
+
+    <div class="field">
+      <label>الخدمة المطلوبة <span>*</span></label>
+      <select id="fService">
+        <option value="">— اختر الخدمة —</option>
+        <option>رخصة بناء</option>
+        <option>رفع مساحي</option>
+        <option>تصميم معماري</option>
+        <option>إشراف ميداني</option>
+        <option>تصاريح بلدية</option>
+        <option>حريق / دفاع مدني</option>
+        <option>استشارة هندسية</option>
+        <option>أخرى</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>تفاصيل إضافية (اختياري)</label>
+      <textarea id="fNotes" placeholder="أي تفاصيل تساعدنا على فهم احتياجك..."></textarea>
+    </div>
+
+    <button class="btn-submit" id="btnSubmit" onclick="submitForm()">
+      إرسال الطلب ←
+    </button>
+    <div class="error-msg" id="errMsg"></div>
+
+    <p class="footer-note">بياناتك محفوظة ولن تُشارك مع أي جهة خارجية</p>
+  </div>
+
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon">✅</div>
+    <h2>تم استلام طلبك!</h2>
+    <p>شكراً لك، سيتواصل معك فريق WAO<br>خلال ٢٤ ساعة على رقم جوالك.</p>
+    <a class="wa-btn" href="https://wa.me/966500000000" target="_blank">
+      💬 تواصل عبر واتساب
+    </a>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://rnbwzhefekaoosxkqkpc.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJuYnd6aGVmZWthb29zeGtxa3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEyNDc0MzMsImV4cCI6MjA5NjgyMzQzM30.HxwVTM3QJtt4YHSJGAZKUc3BpBEU--eDVkI3Mpz2KFQ';
+
+async function submitForm() {
+  const name    = document.getElementById('fName').value.trim();
+  const phone   = document.getElementById('fPhone').value.trim();
+  const service = document.getElementById('fService').value;
+  const notes   = document.getElementById('fNotes').value.trim();
+  const err     = document.getElementById('errMsg');
+  const btn     = document.getElementById('btnSubmit');
+
+  err.style.display = 'none';
+
+  if (!name)    { showErr('الرجاء إدخال الاسم'); return; }
+  if (!phone)   { showErr('الرجاء إدخال رقم الجوال'); return; }
+  if (!service) { showErr('الرجاء اختيار الخدمة'); return; }
+
+  btn.disabled = true;
+  btn.textContent = 'جاري الإرسال...';
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/clients`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({ name, phone, service, notes, source: 'فورم ويب', status: 'جديد' })
+    });
+
+    if (!res.ok) throw new Error(await res.text());
+
+    document.getElementById('formScreen').style.display = 'none';
+    document.getElementById('successScreen').style.display = 'block';
+
+  } catch (e) {
+    showErr('حدث خطأ، حاول مرة أخرى');
+    btn.disabled = false;
+    btn.textContent = 'إرسال الطلب ←';
+  }
+}
+
+function showErr(msg) {
+  const el = document.getElementById('errMsg');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitForm();
+});
+</script>
+</body>
+</html>
